@@ -9,7 +9,7 @@ const router = express.Router();
 // Student submits daily task
 router.post('/submit', async (req, res) => {
   try {
-    const { formId, name, email, phone, batch, date, currentModule, tomorrowTask, needGuideline, customData } = req.body;
+    const { formId, name, email, phone, batch, currentModule, tomorrowTask, needGuideline, customData } = req.body;
     
     // Find or create student
     let student = await Student.findOne({ email, formId });
@@ -37,12 +37,13 @@ router.post('/submit', async (req, res) => {
       await student.save();
     }
 
+    // Calculate date and time in Bangladesh (UTC+6)
     const now = new Date();
-    // Calculate date in Bangladesh Time (YYYY-MM-DD)
-    const bangladeshDate = now.toLocaleDateString('sv-SE', { timeZone: 'Asia/Dhaka' });
+    const utc = now.getTime() + (now.getTimezoneOffset() * 60000);
+    const bdTime = new Date(utc + (3600000 * 6)); // Add 6 hours for Bangladesh
     
-    const submissionTime = now.toLocaleTimeString('en-US', { 
-      timeZone: 'Asia/Dhaka', 
+    const bangladeshDate = bdTime.toISOString().split('T')[0]; // YYYY-MM-DD
+    const submissionTime = bdTime.toLocaleTimeString('en-US', { 
       hour: '2-digit', 
       minute: '2-digit', 
       second: '2-digit', 
